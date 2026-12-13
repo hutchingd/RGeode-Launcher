@@ -1,4 +1,4 @@
-# RGeode
+# RGeode Launcher
 
 RGeode is a custom Android launcher for **Rick GDPS**, built on the [Geode](https://geode-sdk.org) Android launcher.
 It launches the Rick GDPS build of Geometry Dash with the Geode mod loader attached, and comes with the RGDPS
