@@ -249,7 +249,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.geode.launcher"
+        applicationId = "com.rgdps.launcher"
         minSdk = 24
         targetSdk = 37
         versionCode = 32
@@ -294,7 +294,7 @@ android {
 
         create("googlePlay") {
             dimension = "distribution"
-            applicationId = "com.geode.launcher.play"
+            applicationId = "com.rgdps.launcher.play"
             buildConfigField("boolean", "GOOGLE_PLAY_BUILD", "true")
             buildConfigField("String", "PREBUNDLED_GEODE", "\"$currentGeodeVersion\"")
         }
@@ -333,7 +333,7 @@ android {
             path = file("src/main/cpp/CMakeLists.txt")
         }
     }
-    namespace = "com.geode.launcher"
+    namespace = "com.rgdps.launcher"
     ndkVersion = "30.0.16248370"
 }
 

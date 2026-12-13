@@ -21,9 +21,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import com.customRobTop.contracts.ImportFileActivityContract
 import com.customRobTop.contracts.ShareFileActivityContract
-import com.geode.launcher.R
-import com.geode.launcher.utils.DownloadUtils
-import com.geode.launcher.utils.LaunchUtils
+import com.rgdps.launcher.R
+import com.rgdps.launcher.utils.DownloadUtils
+import com.rgdps.launcher.utils.LaunchUtils
 import org.cocos2dx.lib.Cocos2dxGLSurfaceView
 import org.cocos2dx.lib.Cocos2dxGLSurfaceView.Companion.closeIMEKeyboard
 import org.cocos2dx.lib.Cocos2dxGLSurfaceView.Companion.openIMEKeyboard
