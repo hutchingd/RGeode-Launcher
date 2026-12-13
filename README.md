@@ -44,6 +44,27 @@ to prevent an automatic launch after a crash). Open them from a browser URL bar 
 | geode-launcher://logs                       | Opens the application logs                                               |
 | geode-launcher://crashes                    | Opens the crash dumps viewer                                             |
 
+## Releasing
+
+Releases are published with the **Release** workflow (Actions → Release → Run workflow). It builds a signed
+release, renames the APKs for the in-app updater, and attaches them to a GitHub Release tagged with the
+`versionName` from `app/build.gradle.kts`.
+
+1. Bump `versionName` in `app/build.gradle.kts` and push.
+2. Add these repository secrets (Settings → Secrets and variables → Actions):
+   - `KEYSTORE_FILE` — base64 of your signing keystore: `base64 -w0 release.keystore`
+   - `KEYSTORE_PASSWORD`
+   - `KEY_ALIAS`
+   - `KEY_PASSWORD`
+3. Run the **Release** workflow.
+
+The in-app updater expects these assets on the latest release:
+
+- `RGeode-<version>.apk` — universal, used by 64-bit devices (name must not contain `android32`)
+- `RGeode-<version>-android32.apk` — used by 32-bit devices (name must contain `android32`)
+
+All releases must be signed with the **same key**, otherwise Android will reject the update.
+
 ## Credits
 
 Based on the [Geode Android Launcher](https://github.com/geode-sdk/android-launcher) by the Geode SDK team.
