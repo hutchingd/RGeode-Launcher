@@ -252,8 +252,8 @@ android {
         applicationId = "com.rgdps.launcher"
         minSdk = 24
         targetSdk = 37
-        versionCode = 33
-        versionName = "2.0.0"
+        versionCode = 34
+        versionName = "2.0.1"
 
         vectorDrawables {
             useSupportLibrary = true

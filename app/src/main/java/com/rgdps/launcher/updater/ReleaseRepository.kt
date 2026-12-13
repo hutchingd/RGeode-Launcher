@@ -33,12 +33,62 @@ class ReleaseRepository(private val httpClient: OkHttpClient) {
 
     private val userAgent = "okhttp/${OkHttp.VERSION} (launcher=${BuildConfig.VERSION_NAME};arch=${LaunchUtils.applicationArchitecture})"
 
+    @OptIn(ExperimentalSerializationApi::class)
     suspend fun getLatestLauncherRelease(): DownloadableLauncherRelease? {
-        val releasePath = "$GITHUB_API_BASE/repos/hutchingd/RGeode-Launcher/releases/latest"
+        // Use the releases list instead of /releases/latest because the latter
+        // excludes pre-releases. This lets beta/nightly builds be delivered as updates.
+        val releasesUrl = "$GITHUB_API_BASE/repos/hutchingd/RGeode-Launcher/releases?per_page=1"
+        val url = URL(releasesUrl)
 
-        val url = URL(releasePath)
+        val request = Request.Builder()
+            .url(url)
+            .addHeader("Accept", "application/json")
+            .addHeader(GITHUB_API_HEADER, GITHUB_API_VERSION)
+            .addHeader("User-Agent", userAgent)
+            .build()
 
-        return getReleaseByUrl(url)?.let(::DownloadableLauncherRelease)
+        val call = httpClient.newCall(request)
+
+        return call.executeAsync().use { response ->
+            when (response.code) {
+                200 -> {
+                    val format = Json {
+                        namingStrategy = JsonNamingStrategy.SnakeCase
+                        ignoreUnknownKeys = true
+                    }
+
+                    val releases = format.decodeFromBufferedSource<List<Release>>(
+                        response.body.source()
+                    )
+
+                    releases.firstOrNull()?.let(::DownloadableLauncherRelease)
+                }
+                403 -> {
+                    // determine if the error code is a ratelimit
+                    // (github docs say it sends 429 too, but haven't seen that)
+
+                    val limitRemaining = response.headers.get(GITHUB_RATELIMIT_REMAINING)?.toInt()
+                    val limitReset = response.headers.get(GITHUB_RATELIMIT_RESET)?.toLong()
+
+                    if (limitRemaining == 0 && limitReset != null) {
+                        // handle ratelimit with a custom error
+                        // there's also a retry-after header but again, haven't seen
+                        val resetTime = Instant.fromEpochSeconds(limitReset, 0L)
+                        val msg = generateRateLimitMessage(resetTime)
+
+                        throw IOException(msg)
+                    }
+
+                    throw IOException("response 403: ${response.body.string()}")
+                }
+                404 -> {
+                    null
+                }
+                else -> {
+                    throw IOException("unknown response ${response.code}")
+                }
+            }
+        }
     }
 
     suspend fun getLatestGeodeRelease(): DownloadableGitHubLoaderRelease? {
