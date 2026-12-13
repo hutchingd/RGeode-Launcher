@@ -1,18 +1,50 @@
-# Geode Android Launcher
+# RGeode
 
-Launches a vanilla copy of Geometry Dash with the Geode loader added.
+RGeode is a custom Android launcher for **Rick GDPS**, built on the [Geode](https://geode-sdk.org) Android launcher.
+It launches the Rick GDPS build of Geometry Dash with the Geode mod loader attached, and comes with the RGDPS
+experience baked in.
+
+## Features
+
+- **RGeode branding** — custom app name, launcher icon and main-screen logo.
+- **Rick GDPS target** — looks for the game with package id `com.gdpssxx.johnrickgdps`.
+- **Rick GDPS download** — when the game isn't installed, the launcher shows a "Download Rick GDPS" button that
+  opens <https://rickgdps.xyz/download/android/universal/> instead of the Play Store.
+- **Bundled RGDPS index** — the `rgdps.index` mod is pinned and re-installed on every launch.
+- **Pre-installed mods** — *Build Flow* (`d050.rgd.buildflow`) and *RGD Versus Mode*
+  (`tip7.hutchingd.versusmodergd`) are pre-installed on first run and can then be updated or removed from the
+  in-game Geode mod browser.
+
+## Building
+
+Requirements: JDK 17+, Android SDK with platform 37, NDK 30 and CMake.
+
+```bash
+./gradlew :app:assembleStandardDebug
+```
+
+The APKs are written to `app/build/outputs/apk/standard/debug/`:
+
+- `app-standard-universal-debug.apk` — all ABIs (recommended)
+- `app-standard-arm64-v8a-debug.apk` — 64-bit devices
+- `app-standard-armeabi-v7a-debug.apk` — 32-bit devices
 
 ## Shortcut Links
 
-The launcher supports a handful of links as an escape hatch when the main functionality is impaired in some way (such as needing to prevent an automatic launch due to a crash).  
-You can open these links by copying them into the URL bar in some browsers (like Chrome), or through ADB.
+The launcher supports these links as an escape hatch when the main functionality is impaired (for example,
+to prevent an automatic launch after a crash). Open them from a browser URL bar or through ADB.
 
 | Link                                        | Action                                                                   |
 |---------------------------------------------|--------------------------------------------------------------------------|
 | geode-launcher://main                       | Opens to the main activity, forces the user to explicitly confirm launch |
-| geode-launcher://main/launch                | Opens to the game after the launcher is finished checking for updates    | 
+| geode-launcher://main/launch                | Opens to the game after the launcher is finished checking for updates    |
 | geode-launcher://main/launch?safe-mode=true | Opens to the game like before, but with safe mode enabled                |
 | geode-launcher://settings                   | Opens the main settings                                                  |
 | geode-launcher://developer-settings         | Opens the developer settings                                             |
 | geode-launcher://logs                       | Opens the application logs                                               |
 | geode-launcher://crashes                    | Opens the crash dumps viewer                                             |
+
+## Credits
+
+Based on the [Geode Android Launcher](https://github.com/geode-sdk/android-launcher) by the Geode SDK team.
+Rick GDPS branding, index and mods by the RGDPS team. See [LICENSE.txt](LICENSE.txt) for license information.
