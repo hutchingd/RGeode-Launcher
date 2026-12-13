@@ -670,18 +670,14 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
     }
 
     /**
-     * Copies a mod from the launcher's assets to the Geode mods directory.
-     * This method is not recommended for casual use, the new mod will not be automatically removed.
+     * Copies bundled mods from the launcher's assets to the Geode mods directory.
+     *
+     * - `mods` are pinned internal mods: always copied (and overwritten), so they
+     *   cannot be removed or updated.
+     * - `preinstall-mods` are bundled once and only copied if not already present,
+     *   so the user can update or remove them from the in-game Geode browser.
      */
     private fun loadInternalMods() {
-        val internalModBase = "mods"
-
-        val modListing = try {
-            assets.list(internalModBase)
-        } catch (_: IOException) {
-            emptyArray<String>()
-        }
-
         val modDirectory = File(
             LaunchUtils.getBaseDirectory(this),
             "game/geode/mods"
@@ -689,15 +685,36 @@ class GeometryDashActivity : AppCompatActivity(), Cocos2dxHelper.Cocos2dxHelperL
 
         modDirectory.mkdirs()
 
+        // Pinned mods, re-applied on every launch.
+        copyBundledMods("mods", modDirectory, overwrite = true)
+
+        // One-time pre-install; afterwards the user (and Geode) manage these.
+        copyBundledMods("preinstall-mods", modDirectory, overwrite = false)
+    }
+
+    private fun copyBundledMods(assetDir: String, modDirectory: File, overwrite: Boolean) {
+        val modListing = try {
+            assets.list(assetDir)
+        } catch (_: IOException) {
+            emptyArray<String>()
+        }
+
         modListing?.forEach { fileName ->
-            if (fileName.endsWith(".geode")) {
-                val modOutput = File(modDirectory, fileName)
-
-                val mod = assets.open("$internalModBase/$fileName")
-                DownloadUtils.copyFile(mod, modOutput.outputStream())
-
-                println("Copied internal mod $fileName")
+            if (!fileName.endsWith(".geode")) {
+                return@forEach
             }
+
+            val modOutput = File(modDirectory, fileName)
+
+            // For one-time pre-installs, leave an existing (possibly updated) mod alone.
+            if (!overwrite && modOutput.exists()) {
+                return@forEach
+            }
+
+            val mod = assets.open("$assetDir/$fileName")
+            DownloadUtils.copyFile(mod, modOutput.outputStream())
+
+            println("Copied internal mod $fileName (overwrite=$overwrite)")
         }
     }
 
